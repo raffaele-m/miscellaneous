@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataModel Studio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap');
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2333;--surface3:#21262d;
+  --border:#30363d;--border2:#3d444d;--text:#e6edf3;--text2:#8b949e;--text3:#484f58;
+  --accent:#2f81f7;--accent2:#388bfd;--green:#3fb950;--orange:#d29922;
+  --red:#f85149;--purple:#bc8cff;--teal:#56d364;
+  --pk-color:#fbbf24;--fk-color:#60a5fa;
+  --shadow:0 8px 32px rgba(0,0,0,.5);--radius:8px;
+  --font-mono:'JetBrains Mono',monospace;--font-display:'Syne',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-mono);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+/* TOPBAR */
+#topbar{height:44px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:4px;z-index:100;flex-shrink:0;}
+.logo{font-family:var(--font-display);font-weight:800;font-size:15px;color:var(--text);margin-right:16px;letter-spacing:-.5px;}.logo span{color:var(--accent);}
+.tsep{width:1px;height:24px;background:var(--border);margin:0 6px;}
+.tbtn{height:30px;padding:0 10px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text2);font-family:var(--font-mono);font-size:11px;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .15s;}
+.tbtn:hover{background:var(--surface3);border-color:var(--border);color:var(--text);}
+.tbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.tbtn.on2{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.5);color:var(--pk-color);}
+.tbtn svg{width:14px;height:14px;flex-shrink:0;}
+.tg{display:flex;gap:2px;}
+#zdsp{font-size:11px;color:var(--text2);width:42px;text-align:center;}
+.spacer{flex:1;}
+/* MAIN */
+#main{display:flex;flex:1;overflow:hidden;}
+/* LEFT PANEL */
+#lpanel{width:230px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.ptitle{font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:10px 14px 6px;}
+#tlist{flex:1;overflow-y:auto;padding:4px 8px 8px;}
+/* domain tree */
+.dth{display:flex;align-items:center;gap:6px;padding:5px 8px;cursor:pointer;border-radius:5px;font-size:11px;font-family:var(--font-display);font-weight:700;transition:background .1s;user-select:none;}
+.dth:hover{background:var(--surface3);}
+.ddot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.chev{font-size:9px;color:var(--text3);transition:transform .2s;display:inline-block;}
+.sth{display:flex;align-items:center;gap:5px;padding:4px 8px;cursor:pointer;border-radius:4px;font-size:10px;color:var(--text2);transition:background .1s;user-select:none;}
+.sth:hover{background:var(--surface3);color:var(--text);}
+.sdot{width:6px;height:6px;border-radius:2px;flex-shrink:0;}
+.twrap{padding-left:8px;}
+.tlitem{padding:5px 8px;border-radius:5px;cursor:pointer;font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px;transition:all .1s;user-select:none;}
+.tlitem:hover{background:var(--surface3);color:var(--text);}
+.tlitem.sel{background:rgba(47,129,247,.15);color:var(--accent2);}
+.tlico{width:13px;height:13px;opacity:.5;flex-shrink:0;}
+.tlnm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tlcnt{font-size:9px;color:var(--text3);}
+.tlsec{font-size:9px;color:var(--text3);padding:6px 8px 2px;letter-spacing:1px;text-transform:uppercase;}
+/* CANVAS */
+#cwrap{flex:1;position:relative;overflow:hidden;background:var(--bg);background-image:radial-gradient(circle,#30363d 1px,transparent 1px);background-size:24px 24px;}
+#canvas{position:absolute;top:0;left:0;transform-origin:0 0;}
+/* DOMAIN BOXES */
+.dbox{position:absolute;border-radius:12px;z-index:0;pointer-events:none;}
+.dbox-inner{position:absolute;inset:0;border-radius:12px;border:2px solid;}
+.dbox-lbl{position:absolute;top:10px;left:16px;font-family:var(--font-display);font-weight:800;pointer-events:none;white-space:nowrap;}
+.dbox-desc{position:absolute;left:16px;font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:1px;text-transform:uppercase;pointer-events:none;white-space:nowrap;}
+/* SVG */
+#rsvg{position:absolute;top:0;left:0;pointer-events:none;overflow:visible;z-index:1;}
+.rpath{fill:none;stroke:var(--border2);stroke-width:1.5;pointer-events:stroke;cursor:pointer;transition:stroke .15s;}
+.rpath:hover{stroke:var(--accent);}
+.rpath.rsel{stroke:var(--accent);}
+.rpath.rdash{stroke-dasharray:6 3;}
+.rlbl{font-family:var(--font-mono);font-size:10px;fill:var(--text2);pointer-events:none;}
+/* TABLE CARDS */
+.tc{position:absolute;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);min-width:200px;box-shadow:var(--shadow);cursor:default;user-select:none;z-index:2;transition:border-color .15s,box-shadow .15s;}
+.tc:hover{border-color:var(--border2);}
+.tc.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(47,129,247,.25),var(--shadow);}
+.thead{background:var(--surface2);border-bottom:1px solid var(--border);padding:8px 10px;border-radius:calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;display:flex;align-items:center;gap:8px;cursor:grab;position:relative;overflow:hidden;}
+.thead:active{cursor:grabbing;}
+.taccent{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:2px 0 0 0;}
+.tname{font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tschema{font-size:9px;color:var(--text3);}
+.tact{display:flex;gap:2px;opacity:0;transition:opacity .15s;}
+.tc:hover .tact{opacity:1;}
+.ibtn{width:20px;height:20px;background:transparent;border:none;border-radius:4px;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .1s;padding:0;}
+.ibtn:hover{background:var(--surface3);color:var(--text);}
+.ibtn svg{width:12px;height:12px;}
+.tcols{padding:4px 0;}
+.crow{display:flex;align-items:center;padding:3px 10px;gap:6px;font-size:11px;min-height:24px;cursor:pointer;transition:background .1s;}
+.crow:hover{background:var(--surface2);}
+.crow.csel{background:rgba(47,129,247,.12);}
+/* relation highlight */
+.crow.rpk{background:rgba(251,191,36,.14)!important;outline:1px solid rgba(251,191,36,.45);outline-offset:-1px;}
+.crow.rfk{background:rgba(96,165,250,.14)!important;outline:1px solid rgba(96,165,250,.45);outline-offset:-1px;}
+.rbadge{font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px;flex-shrink:0;animation:bp 1s ease infinite alternate;}
+.rbadge.rpkb{background:rgba(251,191,36,.25);color:var(--pk-color);}
+.rbadge.rfkb{background:rgba(96,165,250,.25);color:var(--fk-color);}
+@keyframes bp{from{opacity:.6}to{opacity:1}}
+.ckey{width:14px;height:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.cname{flex:1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cname.pk{color:var(--pk-color);font-weight:600;}
+.cname.fk{color:var(--fk-color);}
+/* comment mode on col name */
+.cname.comment-mode{color:var(--text3);font-style:italic;}
+.ctype{color:var(--text3);font-size:10px;flex-shrink:0;}
+.cnn{font-size:9px;color:var(--text3);flex-shrink:0;}
+.bpk{color:var(--pk-color);font-size:9px;font-weight:700;}
+.bfk{color:var(--fk-color);font-size:9px;}
+.buk{color:var(--purple);font-size:9px;}
+.addcol{display:flex;align-items:center;gap:6px;padding:4px 10px;font-size:10px;color:var(--text3);cursor:pointer;border-top:1px solid var(--border);margin-top:2px;transition:color .1s,background .1s;}
+.addcol:hover{color:var(--accent);background:var(--surface2);}
+/* comment toggle indicator on card */
+.cmt-badge{position:absolute;right:8px;bottom:4px;font-size:8px;color:var(--orange);letter-spacing:.5px;opacity:.7;}
+/* RIGHT PANEL */
+#rpanel{width:280px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.rtabs{display:flex;border-bottom:1px solid var(--border);}
+.rtab{flex:1;padding:8px 4px;text-align:center;font-size:10px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-family:var(--font-mono);}
+.rtab:hover{color:var(--text2);}
+.rtab.on{color:var(--accent);border-bottom-color:var(--accent);}
+#rcon{flex:1;overflow-y:auto;padding:12px;}
+.psec{margin-bottom:16px;}
+.pst{font-size:9px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.prow{margin-bottom:8px;}
+.plbl{font-size:10px;color:var(--text2);margin-bottom:3px;display:block;}
+.pinp{width:100%;background:var(--surface3);border:1px solid var(--border);border-radius:5px;color:var(--text);font-family:var(--font-mono);font-size:11px;padding:5px 8px;outline:none;transition:border-color .15s;}
+.pinp:focus{border-color:var(--accent);}
+select.pinp{cursor:pointer;}
+.pchk{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.pchk input[type=checkbox]{accent-color:var(--accent);width:13px;height:13px;cursor:pointer;}
+.pchk label{font-size:11px;color:var(--text2);cursor:pointer;}
+.btn1{background:var(--accent);border:none;border-radius:6px;color:#fff;font-family:var(--font-mono);font-size:11px;padding:6px 12px;cursor:pointer;transition:background .15s;width:100%;}
+.btn1:hover{background:var(--accent2);}
+.btn2{background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:var(--font-mono);font-size:11px;padding:6px 12px;cursor:pointer;transition:all .15s;width:100%;margin-top:4px;}
+.btn2:hover{border-color:var(--border2);color:var(--text);}
+.btnd{background:transparent;border:1px solid var(--red);border-radius:6px;color:var(--red);font-family:var(--font-mono);font-size:11px;padding:6px 12px;cursor:pointer;transition:all .15s;width:100%;margin-top:4px;}
+.btnd:hover{background:var(--red);color:#fff;}
+.nosel{padding:24px 12px;text-align:center;color:var(--text3);font-size:11px;line-height:1.7;}
+.cli{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:11px;color:var(--text2);transition:background .1s;}
+.cli:hover{background:var(--surface3);}
+.cli.sel{background:rgba(47,129,247,.12);color:var(--text);}
+/* swatches */
+.swrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+.sw{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .1s;}
+.sw:hover,.sw.on{border-color:var(--text);transform:scale(1.15);}
+/* MODALS */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:480px;max-width:95vw;max-height:85vh;display:flex;flex-direction:column;box-shadow:var(--shadow);}
+.mhdr{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.mtitle{font-family:var(--font-display);font-size:14px;font-weight:700;}
+.mbody{padding:16px 20px;overflow-y:auto;flex:1;}
+.mfoot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+.mfoot .btn1{width:auto;}
+.mcancel{background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:var(--font-mono);font-size:11px;padding:6px 12px;cursor:pointer;transition:all .15s;}
+.mcancel:hover{border-color:var(--border2);color:var(--text);}
+#sqlout{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:14px;font-size:11px;line-height:1.7;white-space:pre;overflow-x:auto;color:var(--text);max-height:380px;overflow-y:auto;}
+.skw{color:#ff7b72;}.styp{color:var(--purple);}.sstr{color:var(--green);}.scmt{color:var(--text3);}
+/* CTX */
+#ctx{position:fixed;z-index:2000;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:4px;box-shadow:var(--shadow);min-width:190px;display:none;}
+.cxi{padding:6px 10px;font-size:11px;color:var(--text2);border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .1s;}
+.cxi:hover{background:var(--surface3);color:var(--text);}
+.cxi.danger:hover{background:rgba(248,81,73,.12);color:var(--red);}
+.cxs{height:1px;background:var(--border);margin:3px 0;}
+.cxl{font-size:9px;color:var(--text3);padding:4px 10px 2px;letter-spacing:1px;text-transform:uppercase;}
+.cxi svg{width:12px;height:12px;opacity:.7;}
+body.relmode #cwrap{cursor:crosshair;}
+/* STATUS */
+#sbar{height:22px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:16px;font-size:10px;color:var(--text3);flex-shrink:0;}
+.si{display:flex;align-items:center;gap:4px;}
+.sdot2{width:6px;height:6px;border-radius:50%;background:var(--green);}
+::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:var(--border2);}
+#mmap{position:absolute;bottom:12px;right:12px;width:160px;height:100px;background:rgba(22,27,34,.92);border:1px solid var(--border);border-radius:6px;overflow:hidden;z-index:50;backdrop-filter:blur(4px);}
+#mmap canvas{width:100%;height:100%;}
+#tcon{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);z-index:3000;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.toast{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 14px;font-size:11px;color:var(--text);box-shadow:var(--shadow);animation:ti .2s ease,to .2s ease 2.5s forwards;}
+@keyframes ti{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes to{to{opacity:0;transform:translateY(-8px)}}
+.rcard{background:var(--surface3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-bottom:6px;font-size:10px;cursor:pointer;transition:border-color .1s;}
+.rcard:hover{border-color:var(--border2);}
+.rcard.on{border-color:var(--accent);}
+.rcardtitle{color:var(--text);margin-bottom:3px;font-size:11px;}
+.rcardsub{color:var(--text3);}
+/* comment toggle pill in toolbar */
+.cmt-pill{display:flex;align-items:center;gap:4px;font-size:10px;padding:3px 8px;border-radius:12px;border:1px solid var(--border);color:var(--text3);cursor:pointer;transition:all .15s;}
+.cmt-pill:hover{border-color:var(--border2);color:var(--text2);}
+.cmt-pill.on{background:rgba(210,153,34,.12);border-color:rgba(210,153,34,.4);color:var(--orange);}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="logo">Data<span>Model</span> Studio</div>
+  <div class="tsep"></div>
+  <div class="tg">
+    <button class="tbtn" onclick="newDiagram()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25V1.75Z"/></svg>New</button>
+    <button class="tbtn" onclick="saveToFile()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.75 1h8.414c.464 0 .909.185 1.237.513l2.086 2.086c.329.328.513.773.513 1.237v9.414A1.75 1.75 0 0 1 12.25 16h-10.5A1.75 1.75 0 0 1 0 14.25v-12.5C0 .784.784 0 1.75 0ZM1.5 1.75v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.086-2.086A.25.25 0 0 0 10.164 2.3H6v2.25a.75.75 0 0 1-.75.75H3a.75.75 0 0 1-.75-.75V2.3H1.75a.25.25 0 0 0-.25.25Z"/></svg>Save</button>
+    <button class="tbtn" onclick="triggerLoad()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.565 1 5.034 1H1.75Z"/></svg>Load</button>
+    <input type="file" id="finput" accept=".json" style="display:none" onchange="loadFromFile(event)">
+  </div>
+  <div class="tsep"></div>
+  <div class="tg">
+    <button class="tbtn" onclick="addTable()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 2.5A1.5 1.5 0 0 1 1.5 1h11A1.5 1.5 0 0 1 14 2.5v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 0 12.5v-10Zm1.5-.5a.5.5 0 0 0-.5.5V6h12V2.5a.5.5 0 0 0-.5-.5h-11ZM13 7H1v5.5a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5V7Z"/></svg>Add Table</button>
+    <button class="tbtn" id="btnrel" onclick="toggleRelMode()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 5a2 2 0 1 1 4 0 2 2 0 0 1-4 0Zm6 8a2 2 0 1 1 4 0 2 2 0 0 1-4 0Zm4-8a2 2 0 1 1 4 0 2 2 0 0 1-4 0ZM4 7.5A.5.5 0 0 1 4.5 7h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 7.5Z"/></svg>FK Relation</button>
+    <button class="tbtn" onclick="addDomain()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h11A1.5 1.5 0 0 1 15 3.5v9A1.5 1.5 0 0 1 13.5 14h-11A1.5 1.5 0 0 1 1 12.5v-9ZM2.5 3a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5v-9a.5.5 0 0 0-.5-.5h-11Z"/></svg>Add Domain</button>
+  </div>
+  <div class="tsep"></div>
+  <div class="tg">
+    <button class="tbtn" onclick="zoomOut()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Zm4.372-.639 3.534 3.534a.75.75 0 1 1-1.061 1.06l-3.534-3.533a6.5 6.5 0 1 1 1.061-1.061ZM3.75 6.5a.75.75 0 0 0 0 1.5h5.5a.75.75 0 0 0 0-1.5h-5.5Z"/></svg></button>
+    <div id="zdsp">100%</div>
+    <button class="tbtn" onclick="zoomIn()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M6.5 12a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Zm4.372-.639 3.534 3.534a.75.75 0 1 1-1.061 1.06l-3.534-3.533a6.5 6.5 0 1 1 1.061-1.061ZM7 3.75a.75.75 0 0 0-1.5 0V6H3.75a.75.75 0 0 0 0 1.5H5.5v2.25a.75.75 0 0 0 1.5 0V7.5h2.25a.75.75 0 0 0 0-1.5H7V3.75Z"/></svg></button>
+    <button class="tbtn" onclick="fitScreen()">Fit</button>
+    <button class="tbtn" onclick="resetView()">1:1</button>
+  </div>
+  <div class="tsep"></div>
+  <div class="tg">
+    <button class="tbtn" onclick="autoLayout()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3Zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3Zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3Zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3Z"/></svg>Auto Layout</button>
+    <button class="tbtn" onclick="showSql()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5V5h1.5a.5.5 0 0 1 0 1H7v1.5a.5.5 0 0 1-1 0V6H4.5a.5.5 0 0 1 0-1H6V2.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5H7v1H2.5A1.5 1.5 0 0 1 1 13.5v-11ZM8 7l2-2 2 2-2 2-2-2Zm3.5 3 2-2 2 2-2 2-2-2Z"/></svg>SQL</button>
+  </div>
+  <div class="tsep"></div>
+  <!-- COMMENT TOGGLE -->
+  <button class="tbtn" id="btncmt" onclick="toggleCommentMode()" title="Toggle Name/Comment display (C)">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0 1 14.25 13H8.061l-2.574 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-8.5a.25.25 0 0 0-.25-.25Z"/></svg>
+    Names
+  </button>
+  <div class="spacer"></div>
+  <button class="tbtn" onclick="showAbout()">?</button>
+</div>
+
+<div id="main">
+  <div id="lpanel">
+    <div class="ptitle">Model Explorer</div>
+    <div id="tlist"></div>
+  </div>
+  <div id="cwrap">
+    <div id="canvas">
+      <div id="dboxes"></div>
+      <svg id="rsvg" width="9999" height="9999"></svg>
+    </div>
+    <div id="mmap"><canvas id="mmcanvas" width="160" height="100"></canvas></div>
+  </div>
+  <div id="rpanel">
+    <div class="rtabs">
+      <div class="rtab on" id="tab-props" onclick="switchTab('props')">Properties</div>
+      <div class="rtab" id="tab-domains" onclick="switchTab('domains')">Domains</div>
+      <div class="rtab" id="tab-rels" onclick="switchTab('rels')">Relations</div>
+    </div>
+    <div id="rcon"><div class="nosel">Select a table or click a relation arrow to inspect it.<br><br>💡 <b>C</b> — toggle Name/Comment display<br>💡 Click any FK→PK line to highlight the linked key columns.</div></div>
+  </div>
+</div>
+
+<div id="sbar">
+  <div class="si"><div class="sdot2"></div>Ready</div>
+  <div class="si" id="st-tables">0 tables</div>
+  <div class="si" id="st-rels">0 relations</div>
+  <div class="si" id="st-domains">0 domains</div>
+  <div class="si" id="st-cmt" style="margin-left:auto;color:var(--text3)">Names</div>
+</div>
+
+<div id="ctx"></div>
+<div id="tcon"></div>
+
+<!-- ADD TABLE -->
+<div class="moverlay" id="m-table" style="display:none">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle">Add Table</div><button class="ibtn" onclick="closeM('m-table')"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+    <div class="mbody">
+      <div class="prow"><label class="plbl">Schema</label><input class="pinp" id="nt-schema" value="dbo"></div>
+      <div class="prow"><label class="plbl">Table Name *</label><input class="pinp" id="nt-name" placeholder="e.g. POSITIONS"></div>
+      <div class="prow"><label class="plbl">Comment / Description</label><input class="pinp" id="nt-comment"></div>
+      <div class="prow"><label class="plbl">Assign to Domain</label><select class="pinp" id="nt-domain"><option value="">— none —</option></select></div>
+      <div class="pchk"><input type="checkbox" id="nt-addid" checked><label for="nt-addid">Add default PK column (ID)</label></div>
+    </div>
+    <div class="mfoot"><button class="mcancel" onclick="closeM('m-table')">Cancel</button><button class="btn1" onclick="confirmAddTable()">Create Table</button></div>
+  </div>
+</div>
+
+<!-- ADD COLUMN -->
+<div class="moverlay" id="m-col" style="display:none">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle" id="m-col-title">Add Column</div><button class="ibtn" onclick="closeM('m-col')"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+    <div class="mbody">
+      <div style="display:flex;gap:10px">
+        <div class="prow" style="flex:2"><label class="plbl">Column Name *</label><input class="pinp" id="nc-name" placeholder="COLUMN_NAME"></div>
+        <div class="prow" style="flex:1"><label class="plbl">Order</label><input class="pinp" id="nc-order" type="number" value="0"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div class="prow" style="flex:2"><label class="plbl">Data Type</label>
+          <select class="pinp" id="nc-type">
+            <optgroup label="Numeric"><option>INTEGER</option><option>BIGINT</option><option>SMALLINT</option><option>DECIMAL(p,s)</option><option>NUMERIC(p,s)</option><option>FLOAT</option><option>DOUBLE</option><option>NUMBER</option></optgroup>
+            <optgroup label="Text"><option>VARCHAR(n)</option><option>NVARCHAR(n)</option><option>CHAR(n)</option><option>TEXT</option><option>CLOB</option></optgroup>
+            <optgroup label="Date/Time"><option>DATE</option><option>DATETIME</option><option>TIMESTAMP</option><option>TIME</option></optgroup>
+            <optgroup label="Other"><option>BOOLEAN</option><option>BLOB</option><option>UUID</option><option>JSON</option><option>JSONB</option><option>XML</option></optgroup>
+          </select>
+        </div>
+        <div class="prow" style="flex:1"><label class="plbl">Custom</label><input class="pinp" id="nc-custom" placeholder="override"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div class="pchk"><input type="checkbox" id="nc-pk"><label for="nc-pk">PK</label></div>
+        <div class="pchk"><input type="checkbox" id="nc-nn"><label for="nc-nn">NOT NULL</label></div>
+        <div class="pchk"><input type="checkbox" id="nc-uq"><label for="nc-uq">UNIQUE</label></div>
+        <div class="pchk"><input type="checkbox" id="nc-ai"><label for="nc-ai">AUTO INC</label></div>
+      </div>
+      <div class="prow"><label class="plbl">Default Value</label><input class="pinp" id="nc-def" placeholder="e.g. NULL, CURRENT_TIMESTAMP"></div>
+      <div class="prow"><label class="plbl">Check Constraint</label><input class="pinp" id="nc-chk" placeholder="e.g. age > 0"></div>
+      <div class="prow"><label class="plbl">Comment / Business Name</label><input class="pinp" id="nc-cmt" placeholder="e.g. Customer identifier"></div>
+    </div>
+    <div class="mfoot"><button class="mcancel" onclick="closeM('m-col')">Cancel</button><button class="btn1" id="nc-btn" onclick="confirmCol()">Add Column</button></div>
+  </div>
+</div>
+
+<!-- ADD RELATION -->
+<div class="moverlay" id="m-rel" style="display:none">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle">Add Relationship</div><button class="ibtn" onclick="closeM('m-rel')"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+    <div class="mbody">
+      <div style="display:flex;gap:10px">
+        <div class="prow" style="flex:1"><label class="plbl">From Table (FK side)</label><select class="pinp" id="rf-table" onchange="fillRelCols()"></select></div>
+        <div class="prow" style="flex:1"><label class="plbl">From Column (FK)</label><select class="pinp" id="rf-col"></select></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div class="prow" style="flex:1"><label class="plbl">To Table (PK side)</label><select class="pinp" id="rt-table" onchange="fillRelCols()"></select></div>
+        <div class="prow" style="flex:1"><label class="plbl">To Column (PK)</label><select class="pinp" id="rt-col"></select></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div class="prow" style="flex:1"><label class="plbl">Cardinality</label>
+          <select class="pinp" id="rcard"><option value="1:N">One-to-Many (1:N)</option><option value="1:1">One-to-One (1:1)</option><option value="N:M">Many-to-Many (N:M)</option></select>
+        </div>
+        <div class="prow" style="flex:1"><label class="plbl">Label</label><input class="pinp" id="rlabel" placeholder="Optional"></div>
+      </div>
+      <div class="pchk"><input type="checkbox" id="rident"><label for="rident">Identifying relationship</label></div>
+    </div>
+    <div class="mfoot"><button class="mcancel" onclick="closeM('m-rel')">Cancel</button><button class="btn1" onclick="confirmRel()">Create Relation</button></div>
+  </div>
+</div>
+
+<!-- ADD DOMAIN -->
+<div class="moverlay" id="m-domain" style="display:none">
+  <div class="modal" style="width:520px">
+    <div class="mhdr"><div class="mtitle" id="m-domain-title">Add Domain</div><button class="ibtn" onclick="closeM('m-domain')"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+    <div class="mbody">
+      <div class="prow"><label class="plbl">Domain Name *</label><input class="pinp" id="nd-name" placeholder="e.g. Investments"></div>
+      <div class="prow"><label class="plbl">Description</label><input class="pinp" id="nd-desc" placeholder="Shown as subtitle on canvas"></div>
+      <div class="prow"><label class="plbl">Parent Domain <span style="color:var(--text3)">(makes this a Sub-domain)</span></label><select class="pinp" id="nd-parent"><option value="">— Top-level domain —</option></select></div>
+      <div class="prow"><label class="plbl">Color</label><div class="swrow" id="nd-swatches"></div></div>
+      <div class="prow"><label class="plbl">Assign Tables</label>
+        <div id="nd-tables" style="max-height:160px;overflow-y:auto;background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:6px"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="mcancel" onclick="closeM('m-domain')">Cancel</button><button class="btn1" id="nd-btn" onclick="confirmDomain()">Create Domain</button></div>
+  </div>
+</div>
+
+<!-- SQL -->
+<div class="moverlay" id="m-sql" style="display:none">
+  <div class="modal" style="width:680px">
+    <div class="mhdr"><div class="mtitle">Generate SQL DDL</div><button class="ibtn" onclick="closeM('m-sql')"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.72 3.72a.75.75 0 0 1 1.06 0L8 6.94l3.22-3.22a.749.749 0 0 1 1.275.326.749.749 0 0 1-.215.734L9.06 8l3.22 3.22a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L8 9.06l-3.22 3.22a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L6.94 8 3.72 4.78a.75.75 0 0 1 0-1.06Z"/></svg></button></div>
+    <div class="mbody">
+      <div style="display:flex;gap:10px;margin-bottom:12px;align-items:flex-end">
+        <div class="prow" style="flex:1;margin-bottom:0"><label class="plbl">Dialect</label>
+          <select class="pinp" id="sqldialect" onchange="genSQL()">
+            <option value="generic">Generic SQL</option><option value="oracle">Oracle</option>
+            <option value="postgres">PostgreSQL</option><option value="mysql">MySQL</option>
+            <option value="sqlserver">SQL Server</option><option value="sqlite">SQLite</option>
+          </select>
+        </div>
+        <button class="btn1" style="width:auto" onclick="copySQL()">Copy</button>
+        <button class="btn2" style="width:auto;margin:0" onclick="dlSQL()">Download .sql</button>
+      </div>
+      <pre id="sqlout"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════ PALETTE ═══════════════
+const PAL=[
+  '#2f81f7','#3fb950','#d29922','#f85149','#bc8cff',
+  '#56d364','#ffa657','#79c0ff','#ff7b72','#e3b341','#7ee787','#a5d6ff'
+];
+function rgba(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+function h(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ═══════════════ STATE ═══════════════
+let S={tables:[],relations:[],domains:[],nextId:1};
+let vx=40,vy=40,zoom=1;
+let isDrag=false,dragTid=null,dox=0,doy=0;
+let isPan=false,psx=0,psy=0,pvx=0,pvy=0;
+let selT=null,selC=null,selR=null;
+let relMode=false;
+let activeTab='props';
+let editColTid=null,editColId=null;
+let editDomId=null,domColor=PAL[0];
+// comment mode: 'name' | 'comment' | 'both'
+let cmtMode='name';
+
+window.addEventListener('load',()=>{loadS();setupCanvas();render();updStatus();});
+
+function setupCanvas(){
+  const w=document.getElementById('cwrap');
+  w.addEventListener('mousedown',e=>{
+    if(e.button===1||(e.button===0&&e.altKey)){isPan=true;psx=e.clientX;psy=e.clientY;pvx=vx;pvy=vy;e.preventDefault();}
+  });
+  w.addEventListener('mousemove',e=>{
+    if(isPan){vx=pvx+(e.clientX-psx);vy=pvy+(e.clientY-psy);applyT();drawMini();}
+    if(isDrag&&dragTid){
+      const t=getT(dragTid);if(!t)return;
+      const r=w.getBoundingClientRect();
+      t.x=(e.clientX-r.left-vx)/zoom-dox;
+      t.y=(e.clientY-r.top-vy)/zoom-doy;
+      posCard(t);drawRels();drawDoms();drawMini();
+    }
+  });
+  w.addEventListener('mouseup',()=>{isPan=false;isDrag=false;dragTid=null;});
+  w.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const r=w.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    const d=e.deltaY>0?.9:1.1,nz=Math.min(3,Math.max(.2,zoom*d));
+    vx=mx-(mx-vx)*(nz/zoom);vy=my-(my-vy)*(nz/zoom);zoom=nz;
+    applyT();updZoom();drawMini();
+  },{passive:false});
+  w.addEventListener('contextmenu',e=>{e.preventDefault();showCanvasCtx(e);});
+  w.addEventListener('click',e=>{if(e.target===w||e.target.id==='canvas'||e.target.id==='rsvg'||e.target.id==='dboxes')clearSel();});
+  document.addEventListener('mouseup',()=>{isPan=false;isDrag=false;dragTid=null;});
+  document.addEventListener('keydown',onKey);
+}
+
+function applyT(){document.getElementById('canvas').style.transform=`translate(${vx}px,${vy}px) scale(${zoom})`;}
+function updZoom(){document.getElementById('zdsp').textContent=Math.round(zoom*100)+'%';}
+function zoomIn(){zoom=Math.min(3,zoom*1.2);applyT();updZoom();drawMini();}
+function zoomOut(){zoom=Math.max(.2,zoom/1.2);applyT();updZoom();drawMini();}
+function resetView(){zoom=1;vx=40;vy=40;applyT();updZoom();drawMini();}
+function fitScreen(){
+  if(!S.tables.length)return;
+  const w=document.getElementById('cwrap');
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  S.tables.forEach(t=>{const el=document.getElementById('tc-'+t.id),tw=el?el.offsetWidth:220,th=el?el.offsetHeight:120;x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x+tw);y1=Math.max(y1,t.y+th);});
+  const p=80,cw=x1-x0+p*2,ch=y1-y0+p*2;
+  zoom=Math.min(3,Math.max(.2,Math.min(w.clientWidth/cw,w.clientHeight/ch)));
+  vx=-x0*zoom+p*zoom;vy=-y0*zoom+p*zoom;
+  applyT();updZoom();drawMini();
+}
+
+// ═══════════════ COMMENT MODE ═══════════════
+function toggleCommentMode(){
+  const modes=['name','comment','both'];
+  const idx=modes.indexOf(cmtMode);
+  cmtMode=modes[(idx+1)%3];
+  const labels={name:'Names',comment:'Comments',both:'Both'};
+  document.getElementById('btncmt').textContent=labels[cmtMode];
+  document.getElementById('btncmt').classList.toggle('on',cmtMode!=='name');
+  document.getElementById('st-cmt').textContent=labels[cmtMode];
+  renderAllCards();
+  toast('Column display: '+labels[cmtMode]+' (C to cycle)');
+}
+
+function colLabel(col){
+  if(cmtMode==='comment') return col.comment||col.name;
+  if(cmtMode==='both') return col.name+(col.comment?` · ${col.comment}`:'');
+  return col.name;
+}
+function isCommentItalic(col){return cmtMode==='comment'&&col.comment;}
+
+// ═══════════════ TABLES ═══════════════
+function addTable(){
+  document.getElementById('nt-name').value='';
+  document.getElementById('nt-schema').value='dbo';
+  document.getElementById('nt-comment').value='';
+  document.getElementById('nt-addid').checked=true;
+  const s=document.getElementById('nt-domain');
+  s.innerHTML='<option value="">— none —</option>';
+  S.domains.forEach(d=>{s.innerHTML+=`<option value="${d.id}">${h(d.name)}</option>`;});
+  showM('m-table');setTimeout(()=>document.getElementById('nt-name').focus(),80);
+}
+function confirmAddTable(){
+  const name=document.getElementById('nt-name').value.trim().toUpperCase();
+  if(!name){toast('Table name required');return;}
+  const schema=document.getElementById('nt-schema').value.trim()||'dbo';
+  const comment=document.getElementById('nt-comment').value.trim();
+  const domId=parseInt(document.getElementById('nt-domain').value)||null;
+  const w=document.getElementById('cwrap');
+  const t={id:S.nextId++,name,schema,comment,x:(w.clientWidth/2-vx)/zoom-110+Math.random()*40-20,y:(w.clientHeight/2-vy)/zoom-60+Math.random()*40-20,columns:[]};
+  if(document.getElementById('nt-addid').checked)t.columns.push({id:S.nextId++,name:'ID',type:'INTEGER',pk:true,nn:true,unique:false,ai:true,def:'',check:'',comment:'Primary key',order:0});
+  S.tables.push(t);
+  if(domId){const d=getD(domId);if(d&&!d.tableIds.includes(t.id))d.tableIds.push(t.id);}
+  closeM('m-table');renderTable(t);updList();drawRels();drawDoms();updStatus();saveS();selTFn(t.id);
+  toast('Table '+name+' created');
+}
+function deleteTable(id){
+  S.tables=S.tables.filter(t=>t.id!==id);
+  S.relations=S.relations.filter(r=>r.fromTable!==id&&r.toTable!==id);
+  S.domains.forEach(d=>{d.tableIds=d.tableIds.filter(x=>x!==id);});
+  document.getElementById('tc-'+id)?.remove();
+  if(selT===id)clearSel();
+  updList();drawRels();drawDoms();updStatus();saveS();
+}
+function dupTable(id){
+  const t=getT(id);if(!t)return;
+  const n=JSON.parse(JSON.stringify(t));
+  n.id=S.nextId++;n.name+='_COPY';n.x+=40;n.y+=40;
+  n.columns=n.columns.map(c=>({...c,id:S.nextId++}));
+  S.tables.push(n);renderTable(n);updList();updStatus();saveS();selTFn(n.id);
+}
+
+// ═══════════════ DOMAINS ═══════════════
+function addDomain(){
+  editDomId=null;domColor=PAL[0];
+  document.getElementById('m-domain-title').textContent='Add Domain';
+  document.getElementById('nd-btn').textContent='Create Domain';
+  document.getElementById('nd-name').value='';
+  document.getElementById('nd-desc').value='';
+  fillDomModal(null,null,[]);
+  showM('m-domain');setTimeout(()=>document.getElementById('nd-name').focus(),80);
+}
+function editDomain(id){
+  const d=getD(id);if(!d)return;
+  editDomId=id;domColor=d.color;
+  document.getElementById('m-domain-title').textContent='Edit Domain';
+  document.getElementById('nd-btn').textContent='Save Changes';
+  document.getElementById('nd-name').value=d.name;
+  document.getElementById('nd-desc').value=d.desc||'';
+  fillDomModal(id,d.parentId,d.tableIds);
+  showM('m-domain');
+}
+function fillDomModal(editId,curPar,curTids){
+  const psel=document.getElementById('nd-parent');
+  psel.innerHTML='<option value="">— Top-level domain —</option>';
+  S.domains.filter(d=>d.id!==editId&&!d.parentId).forEach(d=>{psel.innerHTML+=`<option value="${d.id}" ${d.id===curPar?'selected':''}>${h(d.name)}</option>`;});
+  const sw=document.getElementById('nd-swatches');
+  sw.innerHTML='';
+  PAL.forEach(p=>{
+    const el=document.createElement('div');el.className='sw'+(p===domColor?' on':'');
+    el.style.background=p;el.title=p;
+    el.onclick=()=>{domColor=p;sw.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));el.classList.add('on');};
+    sw.appendChild(el);
+  });
+  const ta=document.getElementById('nd-tables');
+  ta.innerHTML='';
+  if(!S.tables.length){ta.innerHTML='<div style="font-size:10px;color:var(--text3);padding:4px">No tables yet</div>';return;}
+  [...S.tables].sort((a,b)=>a.name.localeCompare(b.name)).forEach(t=>{
+    const lbl=document.createElement('label');
+    lbl.style.cssText='display:flex;align-items:center;gap:8px;padding:3px 4px;cursor:pointer;font-size:11px;border-radius:4px;';
+    lbl.innerHTML=`<input type="checkbox" data-tid="${t.id}" ${(curTids||[]).includes(t.id)?'checked':''} style="accent-color:var(--accent)"><span style="flex:1">${h(t.schema)}.${h(t.name)}</span>`;
+    ta.appendChild(lbl);
+  });
+}
+function confirmDomain(){
+  const name=document.getElementById('nd-name').value.trim();
+  if(!name){toast('Domain name required');return;}
+  const desc=document.getElementById('nd-desc').value.trim();
+  const parentId=parseInt(document.getElementById('nd-parent').value)||null;
+  const tableIds=[...document.querySelectorAll('#nd-tables input[type=checkbox]:checked')].map(cb=>parseInt(cb.dataset.tid));
+  // remove from other domains
+  tableIds.forEach(tid=>{S.domains.forEach(d=>{if(d.id!==editDomId)d.tableIds=d.tableIds.filter(x=>x!==tid);});});
+  if(editDomId){const d=getD(editDomId);Object.assign(d,{name,desc,color:domColor,parentId,tableIds});}
+  else S.domains.push({id:S.nextId++,name,desc,color:domColor,parentId,tableIds});
+  closeM('m-domain');updList();drawDoms();renderAllCards();updStatus();saveS();
+  toast(editDomId?'Domain updated':'Domain "'+name+'" created');
+}
+function deleteDomain(id){
+  S.domains=S.domains.filter(d=>d.id!==id&&d.parentId!==id);
+  updList();drawDoms();renderAllCards();updStatus();saveS();
+}
+function getD(id){return S.domains.find(d=>d.id===id);}
+function getTDom(tid){return S.domains.find(d=>d.tableIds.includes(tid))||null;}
+function getTDomColor(tid){const d=getTDom(tid);return d?d.color:null;}
+function getDomAllTids(id){const d=getD(id);if(!d)return[];const sub=S.domains.filter(s=>s.parentId===id).flatMap(s=>s.tableIds);return[...new Set([...d.tableIds,...sub])];}
+function assignTDom(tid,domId){
+  S.domains.forEach(d=>{d.tableIds=d.tableIds.filter(x=>x!==tid);});
+  if(domId){const d=getD(domId);if(d)d.tableIds.push(tid);}
+  updList();drawDoms();renderAllCards();saveS();renderProps();
+}
+
+// ═══════════════ DOMAIN BOXES ═══════════════
+function drawDoms(){
+  const c=document.getElementById('dboxes');c.innerHTML='';
+  const top=S.domains.filter(d=>!d.parentId);
+  const subs=S.domains.filter(d=>d.parentId);
+  [...top,...subs].forEach(d=>{
+    const tids=getDomAllTids(d.id).filter(tid=>getT(tid));
+    if(!tids.length)return;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    tids.forEach(tid=>{
+      const t=getT(tid),el=document.getElementById('tc-'+tid);
+      const tw=el?el.offsetWidth:220,th=el?el.offsetHeight:120;
+      x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x+tw);y1=Math.max(y1,t.y+th);
+    });
+    const isTop=!d.parentId,px=isTop?42:22,pt=isTop?58:36;
+    const box=document.createElement('div');
+    box.className='dbox';
+    box.style.cssText=`left:${x0-px}px;top:${y0-pt}px;width:${x1-x0+px*2}px;height:${y1-y0+pt+px}px;background:${rgba(d.color,isTop?.04:.07)}`;
+    const inner=document.createElement('div');
+    inner.className='dbox-inner';
+    inner.style.cssText=`border-color:${rgba(d.color,isTop?.2:.42)};border-style:${isTop?'dashed':'solid'}`;
+    box.appendChild(inner);
+    const lbl=document.createElement('div');
+    lbl.className='dbox-lbl';
+    lbl.style.cssText=`color:${rgba(d.color,.85)};font-size:${isTop?14:11}px`;
+    lbl.textContent=d.name;box.appendChild(lbl);
+    if(d.desc){
+      const sub=document.createElement('div');sub.className='dbox-desc';
+      sub.style.cssText=`color:${rgba(d.color,.45)};top:${isTop?30:24}px;left:16px`;
+      sub.textContent=d.desc;box.appendChild(sub);
+    }
+    c.appendChild(box);
+  });
+}
+
+// ═══════════════ COLUMNS ═══════════════
+function openAddCol(tid){
+  editColTid=tid;editColId=null;
+  document.getElementById('m-col-title').textContent='Add Column';
+  document.getElementById('nc-btn').textContent='Add Column';
+  document.getElementById('nc-name').value='';
+  document.getElementById('nc-type').value='VARCHAR(n)';
+  document.getElementById('nc-custom').value='';
+  document.getElementById('nc-pk').checked=false;
+  document.getElementById('nc-nn').checked=false;
+  document.getElementById('nc-uq').checked=false;
+  document.getElementById('nc-ai').checked=false;
+  document.getElementById('nc-def').value='';
+  document.getElementById('nc-chk').value='';
+  document.getElementById('nc-cmt').value='';
+  const t=getT(tid);document.getElementById('nc-order').value=t?t.columns.length:0;
+  showM('m-col');setTimeout(()=>document.getElementById('nc-name').focus(),80);
+}
+function openEditCol(tid,cid){
+  const t=getT(tid),col=t?.columns.find(c=>c.id===cid);if(!t||!col)return;
+  editColTid=tid;editColId=cid;
+  document.getElementById('m-col-title').textContent='Edit Column';
+  document.getElementById('nc-btn').textContent='Save Changes';
+  document.getElementById('nc-name').value=col.name;
+  document.getElementById('nc-custom').value=col.type;
+  document.getElementById('nc-pk').checked=col.pk;
+  document.getElementById('nc-nn').checked=col.nn||false;
+  document.getElementById('nc-uq').checked=col.unique;
+  document.getElementById('nc-ai').checked=col.ai;
+  document.getElementById('nc-def').value=col.def||'';
+  document.getElementById('nc-chk').value=col.check||'';
+  document.getElementById('nc-cmt').value=col.comment||'';
+  document.getElementById('nc-order').value=col.order;
+  showM('m-col');setTimeout(()=>document.getElementById('nc-name').focus(),80);
+}
+function confirmCol(){
+  const name=document.getElementById('nc-name').value.trim().toUpperCase();
+  if(!name){toast('Column name required');return;}
+  const ct=document.getElementById('nc-custom').value.trim();
+  const type=ct||document.getElementById('nc-type').value;
+  const t=getT(editColTid);if(!t)return;
+  const cd={name,type,pk:document.getElementById('nc-pk').checked,nn:document.getElementById('nc-nn').checked,unique:document.getElementById('nc-uq').checked,ai:document.getElementById('nc-ai').checked,def:document.getElementById('nc-def').value.trim(),check:document.getElementById('nc-chk').value.trim(),comment:document.getElementById('nc-cmt').value.trim(),order:parseInt(document.getElementById('nc-order').value)||0};
+  if(editColId){const col=t.columns.find(c=>c.id===editColId);if(col)Object.assign(col,cd);}
+  else{cd.id=S.nextId++;t.columns.push(cd);}
+  t.columns.sort((a,b)=>a.order-b.order);
+  closeM('m-col');refreshCard(t);drawRels();saveS();
+  if(selT===editColTid)renderProps();
+}
+function deleteCol(tid,cid){
+  const t=getT(tid);if(!t)return;
+  t.columns=t.columns.filter(c=>c.id!==cid);
+  refreshCard(t);drawRels();saveS();if(selT===tid)renderProps();
+}
+
+// ═══════════════ RELATIONS ═══════════════
+function toggleRelMode(){
+  relMode=!relMode;
+  document.getElementById('btnrel').classList.toggle('on',relMode);
+  document.body.classList.toggle('relmode',relMode);
+  if(relMode)toast('Use the Add FK Relation button or right-click a table');
+}
+function showAddRelModal(fromTid){
+  const f=document.getElementById('rf-table'),t2=document.getElementById('rt-table');
+  f.innerHTML='';t2.innerHTML='';
+  S.tables.forEach(t=>{f.innerHTML+=`<option value="${t.id}">${h(t.schema)}.${h(t.name)}</option>`;t2.innerHTML+=`<option value="${t.id}">${h(t.schema)}.${h(t.name)}</option>`;});
+  if(fromTid)f.value=fromTid;
+  if(S.tables.length>1&&!fromTid)t2.selectedIndex=1;
+  fillRelCols();
+  document.getElementById('rlabel').value='';document.getElementById('rident').checked=false;
+  showM('m-rel');
+}
+function fillRelCols(){
+  const fid=parseInt(document.getElementById('rf-table').value);
+  const tid=parseInt(document.getElementById('rt-table').value);
+  const ft=getT(fid),tt=getT(tid);
+  const fc=document.getElementById('rf-col'),tc=document.getElementById('rt-col');
+  fc.innerHTML='';tc.innerHTML='';
+  if(ft)ft.columns.forEach(c=>{fc.innerHTML+=`<option value="${c.id}">${h(c.name)}</option>`;});
+  if(tt){tt.columns.forEach(c=>{tc.innerHTML+=`<option value="${c.id}">${h(c.name)}</option>`;});const pk=tt.columns.find(c=>c.pk);if(pk)tc.value=pk.id;}
+}
+function confirmRel(){
+  const fTid=parseInt(document.getElementById('rf-table').value);
+  const tTid=parseInt(document.getElementById('rt-table').value);
+  const fCid=parseInt(document.getElementById('rf-col').value);
+  const tCid=parseInt(document.getElementById('rt-col').value);
+  if(!fTid||!tTid){toast('Select tables');return;}
+  S.relations.push({id:S.nextId++,fromTable:fTid,toTable:tTid,fromCol:fCid,toCol:tCid,cardinality:document.getElementById('rcard').value,name:document.getElementById('rlabel').value.trim(),identifying:document.getElementById('rident').checked});
+  closeM('m-rel');drawRels();updStatus();saveS();toast('Relation created');
+}
+function deleteRel(id){
+  S.relations=S.relations.filter(r=>r.id!==id);
+  if(selR===id){selR=null;clearRelHL();renderProps();}
+  drawRels();updStatus();saveS();
+}
+
+// ═══════════════ KEY HIGHLIGHT ═══════════════
+function clearRelHL(){
+  document.querySelectorAll('.crow.rpk,.crow.rfk').forEach(el=>{
+    el.classList.remove('rpk','rfk');el.querySelectorAll('.rbadge').forEach(b=>b.remove());
+  });
+}
+function applyRelHL(rid){
+  clearRelHL();
+  const rel=S.relations.find(r=>r.id===rid);if(!rel)return;
+  const fkRow=document.querySelector(`#tc-${rel.fromTable} .crow[data-col="${rel.fromCol}"]`);
+  if(fkRow){fkRow.classList.add('rfk');const b=document.createElement('span');b.className='rbadge rfkb';b.textContent='FK';fkRow.appendChild(b);}
+  const pkRow=document.querySelector(`#tc-${rel.toTable} .crow[data-col="${rel.toCol}"]`);
+  if(pkRow){pkRow.classList.add('rpk');const b=document.createElement('span');b.className='rbadge rpkb';b.textContent='PK↑';pkRow.appendChild(b);}
+  [rel.fromTable,rel.toTable].forEach(tid=>document.getElementById('tc-'+tid)?.classList.add('sel'));
+}
+
+// ═══════════════ RENDER ═══════════════
+function render(){
+  document.getElementById('canvas').innerHTML='<div id="dboxes"></div><svg id="rsvg" width="9999" height="9999" style="position:absolute;top:0;left:0;pointer-events:none;overflow:visible;z-index:1"></svg>';
+  S.tables.forEach(t=>renderTable(t));
+  drawRels();drawDoms();updList();applyT();updZoom();drawMini();
+}
+function renderTable(t){
+  let el=document.getElementById('tc-'+t.id);
+  if(!el){el=document.createElement('div');el.id='tc-'+t.id;el.className='tc';document.getElementById('canvas').appendChild(el);}
+  buildCard(el,t);posCard(t);
+}
+function buildCard(el,t){
+  const cols=[...t.columns].sort((a,b)=>a.order-b.order);
+  const dc=getTDomColor(t.id);
+  const showCmtBadge=cmtMode!=='name';
+  const colsHtml=cols.map(c=>{
+    let kb='';
+    const isFk=isFKC(t.id,c.id);
+    if(c.pk)kb=`<span class="bpk">PK</span>`;
+    else if(isFk)kb=`<span class="bfk">FK</span>`;
+    else if(c.unique)kb=`<span class="buk">UK</span>`;
+    let nc='cname';
+    if(c.pk)nc='cname pk';else if(isFk)nc='cname fk';
+    if(isCommentItalic(c))nc+=' comment-mode';
+    const nn=c.nn||c.pk?`<span class="cnn">NN</span>`:'';
+    const label=colLabel(c);
+    return `<div class="crow" data-col="${c.id}" onclick="selCFn(${t.id},${c.id})" ondblclick="openEditCol(${t.id},${c.id})">
+      <div class="ckey">${kb}</div><div class="${nc}" title="${h(c.name)} · ${h(c.comment||'')} · ${h(c.type)}">${h(label)}</div><div class="ctype">${h(c.type)}</div>${nn}
+    </div>`;
+  }).join('');
+  el.innerHTML=`
+    <div class="thead" onmousedown="startDrag(event,${t.id})">
+      ${dc?`<div class="taccent" style="background:${dc}"></div>`:''}
+      <div class="tschema">${h(t.schema)}</div>
+      <div class="tname" title="${h(t.comment||'')}">${h(t.name)}</div>
+      ${showCmtBadge?`<span class="cmt-badge">CMT</span>`:''}
+      <div class="tact">
+        <button class="ibtn" title="Add Column" onclick="event.stopPropagation();openAddCol(${t.id})"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a.75.75 0 0 1 .75.75v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 8 2Z"/></svg></button>
+        <button class="ibtn" title="Add Relation" onclick="event.stopPropagation();showAddRelModal(${t.id})"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 5a2 2 0 1 1 4 0 2 2 0 0 1-4 0Zm6 8a2 2 0 1 1 4 0 2 2 0 0 1-4 0Zm4-8a2 2 0 1 1 4 0 2 2 0 0 1-4 0ZM4 7.5A.5.5 0 0 1 4.5 7h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 7.5Z"/></svg></button>
+        <button class="ibtn" title="Delete table" onclick="event.stopPropagation();deleteTable(${t.id})" style="color:var(--red)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 1.75V3h2.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H5V1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75ZM4.496 6.675l.66 6.6a.25.25 0 0 0 .249.225h5.19a.25.25 0 0 0 .249-.225l.66-6.6a.75.75 0 0 1 1.492.149l-.66 6.6A1.748 1.748 0 0 1 10.595 15h-5.19a1.75 1.75 0 0 1-1.741-1.575l-.66-6.6a.75.75 0 1 1 1.492-.15Z"/></svg></button>
+      </div>
+    </div>
+    <div class="tcols" id="tcols-${t.id}">${colsHtml}</div>
+    <div class="addcol" onclick="openAddCol(${t.id})"><svg viewBox="0 0 16 16" fill="currentColor" style="width:10px;height:10px"><path d="M8 2a.75.75 0 0 1 .75.75v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 8 2Z"/></svg>Add column</div>
+  `;
+  el.onclick=e=>{if(!e.defaultPrevented)selTFn(t.id);};
+  el.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();showTableCtx(e,t.id);};
+}
+function refreshCard(t){const el=document.getElementById('tc-'+t.id);if(el)buildCard(el,t);updList();}
+function renderAllCards(){S.tables.forEach(t=>{const el=document.getElementById('tc-'+t.id);if(el)buildCard(el,t);});}
+function posCard(t){const el=document.getElementById('tc-'+t.id);if(el){el.style.left=t.x+'px';el.style.top=t.y+'px';}}
+
+// ═══════════════ DRAG ═══════════════
+function startDrag(e,tid){
+  if(e.button!==0||relMode)return;
+  e.stopPropagation();isDrag=true;dragTid=tid;
+  const t=getT(tid),w=document.getElementById('cwrap'),r=w.getBoundingClientRect();
+  dox=(e.clientX-r.left-vx)/zoom-t.x;doy=(e.clientY-r.top-vy)/zoom-t.y;
+  selTFn(tid);
+}
+
+// ═══════════════ DRAW RELATIONS ═══════════════
+function drawRels(){
+  const svg=document.getElementById('rsvg');svg.innerHTML='';
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  [['arr','#3d444d'],['arrs','#2f81f7']].forEach(([id,fill])=>{
+    const m=document.createElementNS('http://www.w3.org/2000/svg','marker');
+    m.setAttribute('id',id);m.setAttribute('markerWidth','8');m.setAttribute('markerHeight','8');
+    m.setAttribute('refX','6');m.setAttribute('refY','3');m.setAttribute('orient','auto');
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d','M0,0 L0,6 L8,3 z');p.setAttribute('fill',fill);
+    m.appendChild(p);defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  S.relations.forEach(rel=>{
+    const ft=getT(rel.fromTable),tt=getT(rel.toTable);if(!ft||!tt)return;
+    const fe=document.getElementById('tc-'+ft.id),te=document.getElementById('tc-'+tt.id);if(!fe||!te)return;
+    const [sx,sy,ex,ey]=bestPorts(ft.x,ft.y,fe.offsetWidth,fe.offsetHeight,tt.x,tt.y,te.offsetWidth,te.offsetHeight);
+    const dx=(ex-sx)*.5;
+    const d=`M ${sx} ${sy} C ${sx+dx} ${sy}, ${ex-dx} ${ey}, ${ex} ${ey}`;
+    const isSel=selR===rel.id;
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',d);
+    path.setAttribute('class','rpath'+(rel.identifying?'':' rdash')+(isSel?' rsel':''));
+    path.setAttribute('marker-end',isSel?'url(#arrs)':'url(#arr)');
+    path.dataset.rel=rel.id;
+    path.addEventListener('click',e=>{e.stopPropagation();selRFn(rel.id);});
+    svg.appendChild(path);
+    const lbl=(rel.name?rel.name+' ':'')+( rel.cardinality||'');
+    if(lbl.trim()){
+      const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+      txt.setAttribute('x',(sx+ex)/2);txt.setAttribute('y',(sy+ey)/2-10);
+      txt.setAttribute('text-anchor','middle');txt.setAttribute('class','rlbl');
+      txt.textContent=lbl;svg.appendChild(txt);
+    }
+  });
+}
+function bestPorts(ax,ay,aw,ah,bx,by,bw,bh){
+  const s={right:[ax+aw,ay+ah/2],left:[ax,ay+ah/2],bottom:[ax+aw/2,ay+ah],top:[ax+aw/2,ay]};
+  const t={left:[bx,by+bh/2],right:[bx+bw,by+bh/2],top:[bx+bw/2,by],bottom:[bx+bw/2,by+bh]};
+  const pairs=[['right','left'],['left','right'],['bottom','top'],['top','bottom'],['right','right'],['left','left']];
+  let best=null,bd=1e9;
+  for(const[sk,ek]of pairs){
+    const[sx,sy]=s[sk],[ex,ey]=t[ek],d=Math.hypot(ex-sx,ey-sy);
+    if(d<bd){bd=d;best=[sx,sy,ex,ey];}
+  }
+  return best||[ax+aw/2,ay+ah/2,bx+bw/2,by+bh/2];
+}
+
+// ═══════════════ SELECTION ═══════════════
+function selTFn(id){
+  selT=id;selC=null;selR=null;clearRelHL();
+  document.querySelectorAll('.tc').forEach(el=>el.classList.remove('sel'));
+  document.getElementById('tc-'+id)?.classList.add('sel');
+  document.querySelectorAll('.tlitem').forEach(el=>el.classList.remove('sel'));
+  document.getElementById('tli-'+id)?.classList.add('sel');
+  drawRels();renderProps();
+}
+function selCFn(tid,cid){
+  selTFn(tid);selC=cid;
+  document.querySelectorAll('.crow').forEach(r=>r.classList.remove('csel'));
+  document.querySelector(`#tc-${tid} .crow[data-col="${cid}"]`)?.classList.add('csel');
+  renderProps();
+}
+function selRFn(id){
+  selR=id;selT=null;selC=null;
+  document.querySelectorAll('.tc').forEach(el=>el.classList.remove('sel'));
+  drawRels();applyRelHL(id);renderProps();
+  switchTab('props');
+}
+function clearSel(){
+  selT=null;selC=null;selR=null;clearRelHL();
+  document.querySelectorAll('.tc').forEach(el=>el.classList.remove('sel'));
+  document.querySelectorAll('.tlitem').forEach(el=>el.classList.remove('sel'));
+  drawRels();renderProps();
+}
+
+// ═══════════════ RIGHT PANEL ═══════════════
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+tab).classList.add('on');
+  renderProps();
+}
+function renderProps(){
+  const el=document.getElementById('rcon');
+  if(activeTab==='domains'){renderDomsPanel(el);return;}
+  if(activeTab==='rels'){renderRelsPanel(el);return;}
+  if(selR!==null){renderRelProps(el);return;}
+  if(selC!==null&&selT!==null){renderColProps(el);return;}
+  if(selT!==null){renderTableProps(el);return;}
+  el.innerHTML=`<div class="nosel">Select a table or click a relation to inspect it.<br><br>💡 <b>C</b> — cycle column display (Name / Comment / Both)<br>💡 Click any FK→PK line to highlight linked key columns.</div>`;
+}
+
+function renderTableProps(el){
+  const t=getT(selT);if(!t)return;
+  const d=getTDom(t.id);
+  el.innerHTML=`
+    <div class="psec">
+      <div class="pst">Table</div>
+      <div class="prow"><label class="plbl">Schema</label><input class="pinp" value="${h(t.schema)}" onchange="updTP(${t.id},'schema',this.value)"></div>
+      <div class="prow"><label class="plbl">Name</label><input class="pinp" value="${h(t.name)}" onchange="updTP(${t.id},'name',this.value.toUpperCase())"></div>
+      <div class="prow"><label class="plbl">Comment</label><input class="pinp" value="${h(t.comment||'')}" onchange="updTP(${t.id},'comment',this.value)"></div>
+    </div>
+    <div class="psec">
+      <div class="pst">Domain</div>
+      ${d?`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="width:10px;height:10px;border-radius:50%;background:${d.color};flex-shrink:0"></div><span style="font-size:11px;flex:1">${h(d.name)}</span><button class="ibtn" onclick="assignTDom(${t.id},null)" title="Remove">✕</button></div>`:'<div style="font-size:10px;color:var(--text3);margin-bottom:8px">Not assigned</div>'}
+      <select class="pinp" onchange="assignTDom(${t.id},parseInt(this.value)||null)">
+        <option value="">— assign to domain —</option>
+        ${S.domains.map(d2=>`<option value="${d2.id}" ${d?.id===d2.id?'selected':''}>${h(d2.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="psec">
+      <div class="pst">Columns (${t.columns.length})</div>
+      ${[...t.columns].sort((a,b)=>a.order-b.order).map(c=>`
+        <div class="cli ${selC===c.id?'sel':''}" onclick="selCFn(${t.id},${c.id})" ondblclick="openEditCol(${t.id},${c.id})" title="${h(c.comment||'')}">
+          <span style="color:${c.pk?'var(--pk-color)':isFKC(t.id,c.id)?'var(--fk-color)':'var(--text3)'};font-size:9px;min-width:18px">${c.pk?'PK':isFKC(t.id,c.id)?'FK':''}</span>
+          <span style="flex:1">${h(c.name)}</span><span style="color:var(--text3);font-size:10px">${h(c.type)}</span>
+        </div>`).join('')}
+      <button class="btn1" style="margin-top:8px" onclick="openAddCol(${t.id})">+ Add Column</button>
+    </div>
+    <div class="psec">
+      <button class="btn2" onclick="dupTable(${t.id})">Duplicate Table</button>
+      <button class="btnd" onclick="deleteTable(${t.id})">Delete Table</button>
+    </div>`;
+}
+
+function renderColProps(el){
+  const t=getT(selT),col=t?.columns.find(c=>c.id===selC);if(!t||!col)return;
+  el.innerHTML=`
+    <div class="psec">
+      <div class="pst">Column — ${h(t.name)}</div>
+      <div class="prow"><label class="plbl">Name</label><input class="pinp" value="${h(col.name)}" onchange="updCP(${t.id},${col.id},'name',this.value.toUpperCase())"></div>
+      <div class="prow"><label class="plbl">Type</label><input class="pinp" value="${h(col.type)}" onchange="updCP(${t.id},${col.id},'type',this.value)"></div>
+      <div class="prow"><label class="plbl">Comment / Business Name</label><input class="pinp" value="${h(col.comment||'')}" onchange="updCP(${t.id},${col.id},'comment',this.value)"></div>
+      <div class="prow"><label class="plbl">Default</label><input class="pinp" value="${h(col.def||'')}" onchange="updCP(${t.id},${col.id},'def',this.value)"></div>
+      <div class="prow"><label class="plbl">Check</label><input class="pinp" value="${h(col.check||'')}" onchange="updCP(${t.id},${col.id},'check',this.value)"></div>
+      <div class="prow"><label class="plbl">Order</label><input class="pinp" type="number" value="${col.order}" onchange="updCP(${t.id},${col.id},'order',parseInt(this.value))"></div>
+    </div>
+    <div class="psec">
+      <div class="pst">Constraints</div>
+      <div class="pchk"><input type="checkbox" ${col.pk?'checked':''} onchange="updCP(${t.id},${col.id},'pk',this.checked)"><label>PRIMARY KEY</label></div>
+      <div class="pchk"><input type="checkbox" ${col.nn?'checked':''} onchange="updCP(${t.id},${col.id},'nn',this.checked)"><label>NOT NULL</label></div>
+      <div class="pchk"><input type="checkbox" ${col.unique?'checked':''} onchange="updCP(${t.id},${col.id},'unique',this.checked)"><label>UNIQUE</label></div>
+      <div class="pchk"><input type="checkbox" ${col.ai?'checked':''} onchange="updCP(${t.id},${col.id},'ai',this.checked)"><label>AUTO INCREMENT</label></div>
+    </div>
+    <div class="psec">
+      <button class="btn1" onclick="openEditCol(${t.id},${col.id})">Edit in Modal</button>
+      <button class="btnd" onclick="deleteCol(${t.id},${col.id})">Delete Column</button>
+    </div>`;
+}
+
+function renderRelProps(el){
+  const rel=S.relations.find(r=>r.id===selR);if(!rel)return;
+  const ft=getT(rel.fromTable),tt=getT(rel.toTable);
+  const fc=ft?.columns.find(c=>c.id===rel.fromCol),tc=tt?.columns.find(c=>c.id===rel.toCol);
+  el.innerHTML=`
+    <div class="psec">
+      <div class="pst">Relationship</div>
+      <div style="background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);border-radius:6px;padding:10px;margin-bottom:12px;font-size:11px;line-height:2">
+        <div><span style="color:var(--fk-color);font-weight:600">FK:</span> ${h(ft?.name||'?')}.${h(fc?.name||'?')} <span style="color:var(--text3);font-size:10px">${h(fc?.type||'')}</span></div>
+        <div style="color:var(--text3);font-size:10px;padding-left:8px">↓ ${rel.cardinality}</div>
+        <div><span style="color:var(--pk-color);font-weight:600">PK:</span> ${h(tt?.name||'?')}.${h(tc?.name||'?')} <span style="color:var(--text3);font-size:10px">${h(tc?.type||'')}</span></div>
+      </div>
+      <div class="prow"><label class="plbl">Label</label><input class="pinp" value="${h(rel.name||'')}" onchange="updRP(${rel.id},'name',this.value)"></div>
+      <div class="prow"><label class="plbl">Cardinality</label>
+        <select class="pinp" onchange="updRP(${rel.id},'cardinality',this.value)">
+          <option ${rel.cardinality==='1:N'?'selected':''}>1:N</option>
+          <option ${rel.cardinality==='1:1'?'selected':''}>1:1</option>
+          <option ${rel.cardinality==='N:M'?'selected':''}>N:M</option>
+        </select>
+      </div>
+      <div class="pchk"><input type="checkbox" ${rel.identifying?'checked':''} onchange="updRP(${rel.id},'identifying',this.checked)"><label>Identifying</label></div>
+    </div>
+    <div class="psec"><button class="btnd" onclick="deleteRel(${rel.id})">Delete Relation</button></div>`;
+}
+
+function renderDomsPanel(el){
+  if(!S.domains.length){
+    el.innerHTML=`<div class="nosel">No domains yet.<br><br>Use <b>Add Domain</b> to create bounded contexts.<br>Domains can be nested: Sub-domain → Domain.</div><button class="btn1" style="margin-top:8px" onclick="addDomain()">+ Add Domain</button>`;
+    return;
+  }
+  const top=S.domains.filter(d=>!d.parentId);
+  let html='';
+  top.forEach(d=>{
+    const children=S.domains.filter(c=>c.parentId===d.id);
+    const total=getDomAllTids(d.id).length;
+    html+=`<div style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface3);border-radius:7px;border-left:3px solid ${d.color}">
+        <div style="width:10px;height:10px;border-radius:50%;background:${d.color};flex-shrink:0"></div>
+        <span style="font-family:var(--font-display);font-weight:700;font-size:12px;flex:1">${h(d.name)}</span>
+        <span style="font-size:9px;color:var(--text3)">${total} tbl</span>
+        <button class="ibtn" onclick="editDomain(${d.id})" title="Edit"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Z"/></svg></button>
+        <button class="ibtn" onclick="deleteDomain(${d.id})" title="Delete" style="color:var(--red)"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 1.75V3h2.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H5V1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75ZM4.496 6.675l.66 6.6a.25.25 0 0 0 .249.225h5.19a.25.25 0 0 0 .249-.225l.66-6.6a.75.75 0 0 1 1.492.149l-.66 6.6A1.748 1.748 0 0 1 10.595 15h-5.19a1.75 1.75 0 0 1-1.741-1.575l-.66-6.6a.75.75 0 1 1 1.492-.15Z"/></svg></button>
+      </div>
+      ${d.desc?`<div style="font-size:10px;color:var(--text3);padding:2px 10px 4px">${h(d.desc)}</div>`:''}
+      ${d.tableIds.map(tid=>{const t=getT(tid);return t?`<div style="font-size:10px;color:var(--text2);padding:2px 10px;display:flex;align-items:center;gap:5px"><div style="width:5px;height:5px;border-radius:50%;background:${d.color}"></div>${h(t.name)}</div>`:'';}).join('')}
+      ${children.map(sub=>`<div style="margin:4px 0 0 12px;background:var(--surface2);border-radius:6px;border-left:2px solid ${sub.color};padding:6px 10px">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+          <div style="width:7px;height:7px;border-radius:2px;background:${sub.color}"></div>
+          <span style="font-size:11px;font-weight:600;flex:1">${h(sub.name)}</span>
+          <span style="font-size:9px;color:var(--text3)">${sub.tableIds.length} tbl</span>
+          <button class="ibtn" onclick="editDomain(${sub.id})"><svg viewBox="0 0 16 16" fill="currentColor" style="width:10px;height:10px"><path d="M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-.927-.928l.929-3.25c.081-.286.235-.547.445-.758l8.61-8.61Z"/></svg></button>
+          <button class="ibtn" onclick="deleteDomain(${sub.id})" style="color:var(--red)"><svg viewBox="0 0 16 16" fill="currentColor" style="width:10px;height:10px"><path d="M11 1.75V3h2.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H5V1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75ZM4.496 6.675l.66 6.6a.25.25 0 0 0 .249.225h5.19a.25.25 0 0 0 .249-.225l.66-6.6a.75.75 0 0 1 1.492.149l-.66 6.6A1.748 1.748 0 0 1 10.595 15h-5.19a1.75 1.75 0 0 1-1.741-1.575l-.66-6.6a.75.75 0 1 1 1.492-.15Z"/></svg></button>
+        </div>
+        ${sub.tableIds.map(tid=>{const t=getT(tid);return t?`<div style="font-size:10px;color:var(--text2);padding:1px 0;display:flex;align-items:center;gap:5px"><div style="width:4px;height:4px;border-radius:50%;background:${sub.color}"></div>${h(t.name)}</div>`:'';}).join('')}
+      </div>`).join('')}
+    </div>`;
+  });
+  el.innerHTML=html+`<button class="btn1" onclick="addDomain()">+ Add Domain</button>`;
+}
+
+function renderRelsPanel(el){
+  if(!S.relations.length){el.innerHTML=`<div class="nosel">No relations yet.</div>`;return;}
+  el.innerHTML=S.relations.map(rel=>{
+    const ft=getT(rel.fromTable),tt=getT(rel.toTable);
+    const fc=ft?.columns.find(c=>c.id===rel.fromCol),tc=tt?.columns.find(c=>c.id===rel.toCol);
+    return`<div class="rcard ${selR===rel.id?'on':''}" onclick="selRFn(${rel.id})">
+      <div class="rcardtitle">${h(rel.name||rel.cardinality||'Relation')} <span style="color:var(--text3);font-size:9px">${rel.cardinality}</span></div>
+      <div class="rcardsub" style="color:var(--fk-color)">${h(ft?.name||'?')}.${h(fc?.name||'?')}</div>
+      <div class="rcardsub" style="padding-left:8px">→ ${h(tt?.name||'?')}.${h(tc?.name||'?')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════ TABLE LIST ═══════════════
+function updList(){
+  const el=document.getElementById('tlist');
+  if(!S.tables.length){el.innerHTML=`<div style="font-size:10px;color:var(--text3);padding:12px;text-align:center">No tables yet</div>`;return;}
+  const assigned=new Set(S.domains.flatMap(d=>d.tableIds));
+  let html='';
+  S.domains.filter(d=>!d.parentId).forEach(d=>{
+    const children=S.domains.filter(c=>c.parentId===d.id);
+    html+=`<div>
+      <div class="dth" onclick="toggleNode('dn-${d.id}','dc-${d.id}')">
+        <div class="ddot" style="background:${d.color}"></div>
+        <span style="color:${d.color};flex:1">${h(d.name)}</span>
+        <span class="chev" id="dc-${d.id}">▶</span>
+      </div>
+      <div id="dn-${d.id}">`;
+    // direct tables
+    d.tableIds.forEach(tid=>{const t=getT(tid);if(t)html+=tlItem(t,d.color);});
+    // subdomains
+    children.forEach(sub=>{
+      html+=`<div>
+        <div class="sth" onclick="toggleNode('sn-${sub.id}','sc-${sub.id}')">
+          <div class="sdot" style="background:${sub.color}"></div>
+          <span style="flex:1">${h(sub.name)}</span>
+          <span class="chev" id="sc-${sub.id}" style="font-size:8px">▶</span>
+        </div>
+        <div class="twrap" id="sn-${sub.id}">
+          ${sub.tableIds.map(tid=>{const t=getT(tid);return t?tlItem(t,sub.color):'';}).join('')}
+        </div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  const unassigned=S.tables.filter(t=>!assigned.has(t.id));
+  if(unassigned.length){
+    html+=`<div class="tlsec">Unassigned</div>`;
+    unassigned.sort((a,b)=>a.name.localeCompare(b.name)).forEach(t=>{html+=tlItem(t,null);});
+  }
+  el.innerHTML=html;
+}
+function tlItem(t,color){
+  return`<div class="tlitem ${selT===t.id?'sel':''}" id="tli-${t.id}" onclick="selTFn(${t.id});focusTable(${t.id})">
+    <svg class="tlico" viewBox="0 0 16 16" fill="${color||'currentColor'}" style="${color?'opacity:.8':''}"><path d="M0 2.5A1.5 1.5 0 0 1 1.5 1h11A1.5 1.5 0 0 1 14 2.5v10a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 0 12.5v-10Z"/></svg>
+    <span class="tlnm">${h(t.name)}</span><span class="tlcnt">${t.columns.length}</span>
+  </div>`;
+}
+function toggleNode(nodeId,chevId){
+  const el=document.getElementById(nodeId),ch=document.getElementById(chevId);if(!el)return;
+  const open=el.style.display!=='none';
+  el.style.display=open?'none':'';
+  if(ch)ch.style.transform=open?'rotate(-90deg)':'';
+}
+function focusTable(id){
+  const t=getT(id);if(!t)return;
+  const el=document.getElementById('tc-'+id),w=document.getElementById('cwrap');
+  const tw=el?el.offsetWidth:220,th=el?el.offsetHeight:120;
+  vx=w.clientWidth/2-(t.x+tw/2)*zoom;vy=w.clientHeight/2-(t.y+th/2)*zoom;
+  applyT();drawMini();
+}
+
+// ═══════════════ AUTO LAYOUT ═══════════════
+function autoLayout(){
+  const grps={};const unassigned=[];
+  S.tables.forEach(t=>{const d=getTDom(t.id);if(d){if(!grps[d.id])grps[d.id]=[];grps[d.id].push(t);}else unassigned.push(t);});
+  let gx=60;const PX=300,PY=220,GP=90;
+  Object.values(grps).forEach(tbs=>{
+    const cols=Math.ceil(Math.sqrt(tbs.length))||1;
+    tbs.forEach((t,i)=>{t.x=gx+(i%cols)*PX;t.y=60+Math.floor(i/cols)*PY;posCard(t);});
+    gx+=cols*PX+GP;
+  });
+  unassigned.forEach((t,i)=>{t.x=gx+(i%3)*PX;t.y=60+Math.floor(i/3)*PY;posCard(t);});
+  drawRels();drawDoms();setTimeout(()=>fitScreen(),50);saveS();toast('Auto layout applied');
+}
+
+// ═══════════════ CONTEXT MENUS ═══════════════
+function showTableCtx(e,tid){
+  const m=document.getElementById('ctx');m.style.display='block';m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';
+  const d=getTDom(tid);
+  m.innerHTML=`
+    <div class="cxi" onclick="openAddCol(${tid});closeCtx()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a.75.75 0 0 1 .75.75v4.5h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 8 2Z"/></svg>Add Column</div>
+    <div class="cxi" onclick="showAddRelModal(${tid});closeCtx()">Add Relation</div>
+    <div class="cxs"></div>
+    <div class="cxl">Domain</div>
+    ${d?`<div class="cxi" onclick="assignTDom(${tid},null);closeCtx()">Remove from "${h(d.name)}"</div>`:''}
+    ${S.domains.filter(dd=>dd.id!==d?.id).map(dd=>`<div class="cxi" onclick="assignTDom(${tid},${dd.id});closeCtx()"><div style="width:8px;height:8px;border-radius:50%;background:${dd.color}"></div>Move to "${h(dd.name)}"</div>`).join('')}
+    <div class="cxs"></div>
+    <div class="cxi" onclick="dupTable(${tid});closeCtx()">Duplicate</div>
+    <div class="cxi danger" onclick="deleteTable(${tid});closeCtx()">Delete Table</div>`;
+  setTimeout(()=>document.addEventListener('click',closeCtx,{once:true}),10);
+}
+function showCanvasCtx(e){
+  const m=document.getElementById('ctx');m.style.display='block';m.style.left=e.clientX+'px';m.style.top=e.clientY+'px';
+  m.innerHTML=`
+    <div class="cxi" onclick="addTable();closeCtx()">Add Table</div>
+    <div class="cxi" onclick="addDomain();closeCtx()">Add Domain</div>
+    <div class="cxs"></div>
+    <div class="cxi" onclick="autoLayout();closeCtx()">Auto Layout</div>
+    <div class="cxi" onclick="fitScreen();closeCtx()">Fit to Screen</div>
+    <div class="cxi" onclick="resetView();closeCtx()">Reset Zoom</div>
+    <div class="cxs"></div>
+    <div class="cxi" onclick="toggleCommentMode();closeCtx()">Toggle Name/Comment (C)</div>
+    <div class="cxs"></div>
+    <div class="cxi" onclick="showSql();closeCtx()">Generate SQL</div>
+    <div class="cxi" onclick="saveToFile();closeCtx()">Save to File</div>`;
+  setTimeout(()=>document.addEventListener('click',closeCtx,{once:true}),10);
+}
+function closeCtx(){document.getElementById('ctx').style.display='none';}
+
+// ═══════════════ UPDATE PROPS ═══════════════
+function updTP(id,key,val){const t=getT(id);if(!t)return;t[key]=val;refreshCard(t);updList();saveS();}
+function updCP(tid,cid,key,val){const t=getT(tid),col=t?.columns.find(c=>c.id===cid);if(!col)return;col[key]=val;t.columns.sort((a,b)=>a.order-b.order);refreshCard(t);drawRels();saveS();renderProps();}
+function updRP(rid,key,val){const rel=S.relations.find(r=>r.id===rid);if(!rel)return;rel[key]=val;drawRels();saveS();}
+
+// ═══════════════ SQL ═══════════════
+function showSql(){showM('m-sql');genSQL();}
+function genSQL(){
+  const dial=document.getElementById('sqldialect').value;
+  let sql='';const nl='\n';const done=new Set();
+  const qn=(name)=>{if(dial==='mysql')return'`'+name+'`';if(dial==='sqlserver')return'['+name+']';if(dial==='oracle'||dial==='postgres')return'"'+name+'"';return name;};
+  const emit=t=>{
+    if(done.has(t.id))return;done.add(t.id);
+    const fqn=qn(t.schema+'.'+t.name);
+    sql+=`-- ${t.schema}.${t.name}`+(t.comment?` — ${t.comment}`:'')+nl;
+    sql+=`CREATE TABLE ${fqn} (`+nl;
+    const cols=[...t.columns].sort((a,b)=>a.order-b.order);
+    const lines=cols.map(c=>{
+      let l=`  ${qn(c.name)} ${c.type}`;
+      if(c.pk||c.nn)l+=' NOT NULL';
+      if(c.def)l+=` DEFAULT ${c.def}`;
+      if(c.check)l+=` CHECK (${c.check})`;
+      if(c.unique&&!c.pk)l+=' UNIQUE';
+      if(c.ai){if(dial==='postgres')l+=' GENERATED ALWAYS AS IDENTITY';else if(dial==='mysql')l+=' AUTO_INCREMENT';else if(dial==='sqlserver')l+=' IDENTITY(1,1)';else if(dial==='sqlite')l+=' AUTOINCREMENT';}
+      return l;
+    });
+    const pks=cols.filter(c=>c.pk).map(c=>qn(c.name));
+    if(pks.length)lines.push(`  CONSTRAINT PK_${t.name} PRIMARY KEY (${pks.join(', ')})`);
+    sql+=lines.join(','+nl)+nl;
+    sql+=');'+nl+nl;
+    if(dial==='oracle'||dial==='postgres'){
+      cols.filter(c=>c.comment).forEach(c=>{sql+=`COMMENT ON COLUMN ${fqn}.${qn(c.name)} IS '${c.comment.replace(/'/g,"''")}';`+nl;});
+      if(t.comment)sql+=`COMMENT ON TABLE ${fqn} IS '${t.comment.replace(/'/g,"''")}';`+nl;
+    }
+  };
+  S.domains.filter(d=>!d.parentId).forEach(d=>{
+    const children=S.domains.filter(c=>c.parentId===d.id);
+    sql+=`-- ═══════════════════════════════`+nl+`-- DOMAIN: ${d.name}`+(d.desc?` — ${d.desc}`:'')+nl+`-- ═══════════════════════════════`+nl+nl;
+    d.tableIds.forEach(tid=>{const t=getT(tid);if(t)emit(t);});
+    children.forEach(sub=>{sql+=`-- Sub-domain: ${sub.name}`+nl;sub.tableIds.forEach(tid=>{const t=getT(tid);if(t)emit(t);});});
+  });
+  S.tables.filter(t=>!done.has(t.id)).forEach(t=>{sql+=`-- ─── Unassigned ───`+nl+nl;emit(t);});
+  if(S.relations.length){
+    sql+=nl+'-- ─── Foreign Key Constraints ───'+nl;
+    S.relations.forEach(rel=>{
+      const ft=getT(rel.fromTable),tt=getT(rel.toTable);
+      const fc=ft?.columns.find(c=>c.id===rel.fromCol),tc=tt?.columns.find(c=>c.id===rel.toCol);
+      if(!ft||!tt||!fc||!tc)return;
+      sql+=`ALTER TABLE ${qn(ft.schema+'.'+ft.name)} ADD CONSTRAINT FK_${ft.name}_${fc.name}`+nl;
+      sql+=`  FOREIGN KEY (${qn(fc.name)}) REFERENCES ${qn(tt.schema+'.'+tt.name)}(${qn(tc.name)});`+nl;
+    });
+  }
+  document.getElementById('sqlout').innerHTML=sql.replace(/\b(CREATE|TABLE|ALTER|ADD|CONSTRAINT|PRIMARY|FOREIGN|KEY|REFERENCES|NOT NULL|NULL|DEFAULT|UNIQUE|CHECK|COMMENT|ON|IS|GENERATED|ALWAYS|AS|IDENTITY|AUTO_INCREMENT|AUTOINCREMENT)\b/g,'<span class="skw">$1</span>').replace(/\b(INTEGER|BIGINT|SMALLINT|VARCHAR|NVARCHAR|CHAR|TEXT|CLOB|DATE|DATETIME|TIMESTAMP|TIME|BOOLEAN|BLOB|UUID|JSON|JSONB|NUMBER|FLOAT|DOUBLE|DECIMAL|NUMERIC|ARRAY|XML|BYTEA)\b/gi,'<span class="styp">$1</span>').replace(/'([^']*)'/g,"<span class='sstr'>'$1'</span>").replace(/(--[^\n]*)/g,'<span class="scmt">$1</span>');
+}
+function copySQL(){navigator.clipboard.writeText(document.getElementById('sqlout').textContent).then(()=>toast('SQL copied!')).catch(()=>toast('Copy failed'));}
+function dlSQL(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('sqlout').textContent],{type:'text/plain'}));a.download='schema.sql';a.click();toast('Downloaded schema.sql');}
+
+// ═══════════════ MINIMAP ═══════════════
+function drawMini(){
+  const cv=document.getElementById('mmcanvas'),ctx=cv.getContext('2d');
+  const W=160,H=100;ctx.clearRect(0,0,W,H);
+  if(!S.tables.length)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  S.tables.forEach(t=>{const el=document.getElementById('tc-'+t.id),tw=el?el.offsetWidth:220,th=el?el.offsetHeight:120;x0=Math.min(x0,t.x);y0=Math.min(y0,t.y);x1=Math.max(x1,t.x+tw);y1=Math.max(y1,t.y+th);});
+  const p=16,s=Math.min((W-p*2)/Math.max(x1-x0+80,1),(H-p*2)/Math.max(y1-y0+80,1));
+  const mx=x=>p+(x-x0+40)*s,my=y=>p+(y-y0+40)*s;
+  S.tables.forEach(t=>{
+    const el=document.getElementById('tc-'+t.id),tw=el?el.offsetWidth:220,th=el?el.offsetHeight:120;
+    const dc=getTDomColor(t.id);
+    if(dc){const r=parseInt(dc.slice(1,3),16),g=parseInt(dc.slice(3,5),16),b=parseInt(dc.slice(5,7),16);ctx.fillStyle=t.id===selT?`rgba(${r},${g},${b},.6)`:`rgba(${r},${g},${b},.25)`;ctx.strokeStyle=`rgba(${r},${g},${b},.7)`;}
+    else{ctx.fillStyle=t.id===selT?'rgba(47,129,247,.4)':'rgba(33,38,45,.9)';ctx.strokeStyle=t.id===selT?'#2f81f7':'#3d444d';}
+    ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(mx(t.x),my(t.y),tw*s,th*s,2);ctx.fill();ctx.stroke();
+  });
+  const w=document.getElementById('cwrap');
+  ctx.strokeStyle='rgba(47,129,247,.5)';ctx.lineWidth=1;
+  ctx.strokeRect(mx(-vx/zoom),my(-vy/zoom),(w.clientWidth/zoom)*s,(w.clientHeight/zoom)*s);
+}
+
+// ═══════════════ KEYBOARD ═══════════════
+function onKey(e){
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')return;
+  if((e.key==='Delete'||e.key==='Backspace')&&selT!==null)deleteTable(selT);
+  if((e.key==='Delete'||e.key==='Backspace')&&selR!==null)deleteRel(selR);
+  if(e.key==='Escape'){clearSel();if(relMode)toggleRelMode();closeAllM();closeCtx();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveToFile();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='n'){e.preventDefault();addTable();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();fitScreen();}
+  if(e.key==='+'||e.key==='=')zoomIn();
+  if(e.key==='-')zoomOut();
+  if(e.key==='0')resetView();
+  // C = cycle comment mode
+  if(e.key==='c'||e.key==='C')toggleCommentMode();
+}
+
+// ═══════════════ SAVE / LOAD ═══════════════
+function saveS(){try{localStorage.setItem('dms_v3',JSON.stringify(S));}catch(e){}}
+function loadS(){try{const d=localStorage.getItem('dms_v3');if(d){S=JSON.parse(d);if(!S.domains)S.domains=[];}}catch(e){}}
+function saveToFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='datamodel.json';a.click();toast('Saved');}
+function triggerLoad(){document.getElementById('finput').click();}
+function loadFromFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{S=JSON.parse(ev.target.result);if(!S.domains)S.domains=[];render();updList();updStatus();saveS();clearSel();fitScreen();toast('Loaded: '+f.name);}catch(err){toast('Error: '+err.message);}};
+  r.readAsText(f);e.target.value='';
+}
+function newDiagram(){if(S.tables.length&&!confirm('New diagram? Unsaved changes will be lost.'))return;S={tables:[],relations:[],domains:[],nextId:1};render();updList();updStatus();saveS();clearSel();toast('New diagram');}
+
+// ═══════════════ UTILS ═══════════════
+function getT(id){return S.tables.find(t=>t.id===id);}
+function isFKC(tid,cid){return S.relations.some(r=>r.fromTable===tid&&r.fromCol===cid);}
+function updStatus(){
+  const totalC=S.tables.reduce((s,t)=>s+t.columns.length,0);
+  document.getElementById('st-tables').textContent=S.tables.length+' tables';
+  document.getElementById('st-rels').textContent=S.relations.length+' relations';
+  document.getElementById('st-domains').textContent=S.domains.length+' domains';
+}
+function showM(id){document.getElementById(id).style.display='flex';}
+function closeM(id){document.getElementById(id).style.display='none';}
+function closeAllM(){document.querySelectorAll('.moverlay').forEach(el=>el.style.display='none');}
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.getElementById('tcon').appendChild(el);setTimeout(()=>el.remove(),2800);}
+function showAbout(){toast('DataModel Studio — domains, sub-domains, FK highlight, C=toggle comments');}
+
+document.querySelectorAll('.moverlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.style.display='none';}));
+document.getElementById('nt-name').addEventListener('keydown',e=>{if(e.key==='Enter')confirmAddTable();});
+document.getElementById('nc-name').addEventListener('keydown',e=>{if(e.key==='Enter')confirmCol();});
+document.getElementById('nd-name').addEventListener('keydown',e=>{if(e.key==='Enter')confirmDomain();});
+
+// ═══════════════ DEMO MODEL ═══════════════
+if(!S.tables.length){
+  let n=1;
+  const mk=(name,schema,comment,x,y,cols)=>{
+    const t={id:n++,name,schema,comment,x,y,columns:[]};
+    cols.forEach((c,i)=>t.columns.push({id:n++,name:c[0],type:c[1],pk:!!c[2],nn:!!c[2]||c[3]===false,unique:!!c[4],ai:!!c[2],def:c[5]||'',check:'',comment:c[6]||'',order:i}));
+    S.tables.push(t);return t;
+  };
+  const tDep=mk('DEPOSITI','inv','Conto deposito',60,80,[['DEPOSITO_ID','INTEGER',true,false,false,'','Identificativo deposito'],['CODICE','VARCHAR(20)',false,false,true,'','Codice univoco'],['TITOLARE','VARCHAR(100)',false,false,false,'','Nome titolare'],['DATA_APERTURA','DATE',false,false,false,'','Data apertura conto'],['SALDO','DECIMAL(18,2)',false,false,false,'0','Saldo corrente']]);
+  const tStr=mk('STRUMENTI','inv','Strumenti finanziari',60,340,[['STRUMENTO_ID','INTEGER',true,false,false,'','PK'],['ISIN','CHAR(12)',false,false,true,'','Codice ISIN univoco'],['NOME','VARCHAR(200)',false,false,false,'','Nome strumento'],['TIPO','VARCHAR(50)',false,false,false,'','Azione/ETF/Bond/etc'],['MERCATO','VARCHAR(50)',false,true,false,'','Mercato di quotazione'],['VALUTA','CHAR(3)',false,false,false,"'EUR'",'Valuta di denominazione']]);
+  const tPrt=mk('PORTAFOGLI','inv','Portafogli per deposito',420,80,[['PORTAFOGLIO_ID','INTEGER',true,false,false,'','PK'],['DEPOSITO_ID','INTEGER',false,false,false,'','FK verso DEPOSITI'],['NOME','VARCHAR(100)',false,false,false,'','Nome portafoglio'],['STRATEGIA','VARCHAR(50)',false,true,false,'','Strategia di investimento']]);
+  const tPos=mk('POSIZIONI','inv','Posizioni aperte',420,340,[['POSIZIONE_ID','INTEGER',true,false,false,'','PK'],['PORTAFOGLIO_ID','INTEGER',false,false,false,'','FK verso PORTAFOGLI'],['STRUMENTO_ID','INTEGER',false,false,false,'','FK verso STRUMENTI'],['QTA','DECIMAL(18,6)',false,false,false,'','Quantità detenuta'],['PREZZO_MEDIO','DECIMAL(18,4)',false,false,false,'','Prezzo medio di carico']]);
+  const tOrd=mk('ORDINI','inv','Ordini di compravendita',800,80,[['ORDINE_ID','INTEGER',true,false,false,'','PK'],['PORTAFOGLIO_ID','INTEGER',false,false,false,'','FK verso PORTAFOGLI'],['STRUMENTO_ID','INTEGER',false,false,false,'','FK verso STRUMENTI'],['TIPO','VARCHAR(10)',false,false,false,"'BUY'",'BUY o SELL'],['QTA','DECIMAL(18,6)',false,false,false,'','Quantità ordinata'],['PREZZO','DECIMAL(18,4)',false,false,false,'','Prezzo limite'],['STATO','VARCHAR(20)',false,false,false,"'PENDING'",'Stato ordine'],['DATA_ORDINE','TIMESTAMP',false,false,false,'CURRENT_TIMESTAMP','Timestamp inserimento']]);
+  const tEse=mk('ESEGUITI','inv','Eseguiti / fill',800,380,[['ESEGUITO_ID','INTEGER',true,false,false,'','PK'],['ORDINE_ID','INTEGER',false,false,false,'','FK verso ORDINI'],['QTA_ESEGUITA','DECIMAL(18,6)',false,false,false,'','Quantità eseguita'],['PREZZO_ESEGUITO','DECIMAL(18,4)',false,false,false,'','Prezzo di esecuzione'],['DATA_ESEGUITO','TIMESTAMP',false,false,false,'CURRENT_TIMESTAMP','Timestamp esecuzione'],['COMMISSIONI','DECIMAL(10,4)',false,true,false,'','Commissioni pagate']]);
+  const tCf=mk('CASHFLOW','inv','Flussi di cassa',1160,80,[['CF_ID','INTEGER',true,false,false,'','PK'],['DEPOSITO_ID','INTEGER',false,false,false,'','FK verso DEPOSITI'],['TIPO','VARCHAR(30)',false,false,false,'','Tipo flusso (deposito/prelievo/etc)'],['IMPORTO','DECIMAL(18,2)',false,false,false,'','Importo'],['VALUTA','CHAR(3)',false,false,false,"'EUR'",'Valuta'],['DATA_VAL','DATE',false,false,false,'','Data valuta']]);
+  const tDiv=mk('DIVIDENDI','inv','Dividendi e cedole',1160,340,[['DIV_ID','INTEGER',true,false,false,'','PK'],['STRUMENTO_ID','INTEGER',false,false,false,'','FK verso STRUMENTI'],['IMPORTO_UNIT','DECIMAL(14,6)',false,false,false,'','Importo per unità'],['DATA_STACCO','DATE',false,false,false,'','Data stacco dividendo'],['DATA_PAGO','DATE',false,true,false,'','Data pagamento effettivo']]);
+  S.nextId=n;
+  const tid=name=>S.tables.find(t=>t.name===name);
+  const cid=(t,cn)=>t.columns.find(c=>c.name===cn);
+  const rel=(fT,fC,tT,tC,card,name,ident)=>S.relations.push({id:S.nextId++,fromTable:tid(fT).id,toTable:tid(tT).id,fromCol:cid(tid(fT),fC).id,toCol:cid(tid(tT),tC).id,cardinality:card,name:name||'',identifying:!!ident});
+  rel('PORTAFOGLI','DEPOSITO_ID','DEPOSITI','DEPOSITO_ID','1:N','has',true);
+  rel('POSIZIONI','PORTAFOGLIO_ID','PORTAFOGLI','PORTAFOGLIO_ID','1:N','held in',true);
+  rel('POSIZIONI','STRUMENTO_ID','STRUMENTI','STRUMENTO_ID','1:N','of');
+  rel('ORDINI','PORTAFOGLIO_ID','PORTAFOGLI','PORTAFOGLIO_ID','1:N','placed on');
+  rel('ORDINI','STRUMENTO_ID','STRUMENTI','STRUMENTO_ID','1:N','for');
+  rel('ESEGUITI','ORDINE_ID','ORDINI','ORDINE_ID','1:N','fills',true);
+  rel('CASHFLOW','DEPOSITO_ID','DEPOSITI','DEPOSITO_ID','1:N','on');
+  rel('DIVIDENDI','STRUMENTO_ID','STRUMENTI','STRUMENTO_ID','1:N','from');
+  const domInv={id:S.nextId++,name:'Investments',desc:'Dominio investimenti',color:'#2f81f7',parentId:null,tableIds:[]};
+  const subDep={id:S.nextId++,name:'Depositi',desc:'Conti e portafogli',color:'#3fb950',parentId:domInv.id,tableIds:[tDep.id,tStr.id,tPrt.id,tPos.id]};
+  const subMov={id:S.nextId++,name:'Movimenti',desc:'Ordini, eseguiti e flussi',color:'#d29922',parentId:domInv.id,tableIds:[tOrd.id,tEse.id,tCf.id,tDiv.id]};
+  S.domains.push(domInv,subDep,subMov);
+  saveS();
+}
+</script>
+</body>
+</html>
