@@ -3,7 +3,7 @@
 Questo manuale è riutilizzabile come traccia per un nuovo progetto. Descrive
 come organizzare il codice, svilupparlo con Maven, provarlo localmente e
 distribuire su IBM DataStage 11.7. Per i dettagli dell'API fare riferimento
-anche alla [guida di integrazione del repository](JavaIntegrationGuide.it.md)
+anche alla JavaIntegrationGuide
 e ai link IBM in fondo.
 
 ## Riassunto rapido
@@ -250,11 +250,11 @@ modello: usa la vecchia API `com.ascentialsoftware.jds`, non il modello
 
 ## Riferimenti IBM
 
-- [Writing Java code to use in jobs](https://www.ibm.com/docs/en/iis/11.7.0?topic=code-writing-java-use-in-jobs)
-- [Integrating Java code](https://www.ibm.com/docs/en/iis/11.7.0?topic=connections-java-code)
-- [Setting up the development environment](https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-setting-up-your-development-environment)
-- [Implementing Processor methods](https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-implementing-abstract-methods-processor-class)
-- [Reading records from an input link](https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-reading-records-from-input-link)
-- [Writing records to an output link](https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-writing-records-output-link)
-- [Data types](https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-data-types)
-- [Runtime column propagation](https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-runtime-column-propagation)
+- [Writing Java code to use in jobs] https://www.ibm.com/docs/en/iis/11.7.0?topic=code-writing-java-use-in-jobs
+- [Integrating Java code] https://www.ibm.com/docs/en/iis/11.7.0?topic=connections-java-code
+- [Setting up the development environment] https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-setting-up-your-development-environment
+- [Implementing Processor methods] https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-implementing-abstract-methods-processor-class
+- [Reading records from an input link] https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-reading-records-from-input-link
+- [Writing records to an output link] https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-writing-records-output-link
+- [Data types] https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-data-types
+- [Runtime column propagation] https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-runtime-column-propagation
