@@ -672,23 +672,6 @@ Gli indirizzi sono scritti come testo, non come link: copiarli nel browser.
 **Javadoc IBM (fonte delle regole su ciclo di vita, setValue, null, nomi di
 colonna, trasferimento delle colonne, Logger)**
 
-- Pagina dell'API, 11.7: `https://www.ibm.com/docs/en/iis/11.7.0?topic=code-java-integration-stage-api`
-- File originali: `https://www.ibm.com/docs/api/v1/content/SSZJPZ_11.7.0/com.ibm.swg.im.iis.ds.javastage.api.doc/javadoc/index.html`
-- Guida ai sample, 11.7: `https://www.ibm.com/docs/en/iis/11.7.0?topic=code-api-samples`
-
-**Documentazione IBM consultata**
-
-- Integrating Java code (Java Integration stage), 11.7: `https://www.ibm.com/docs/en/iis/11.7.0?topic=connections-java-code`
-- Deprecated stages, 11.5: `https://www.ibm.com/support/knowledgecenter/en/SSZJPZ_11.5.0/com.ibm.swg.im.iis.conn.migtool.doc/topics/removal_stages_palette.html`
-- Setting up the development environment, 11.7: `https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-setting-up-your-development-environment`
-- Data types, 11.7: `https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-data-types`
-- Runtime column propagation, 11.7: `https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-runtime-column-propagation`
-- Rejecting records, 11.7: `https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-rejecting-records`
-- Writing records to an output link, 11.7: `https://www.ibm.com/docs/en/iis/11.7.0?topic=jobs-writing-records-output-link`
-
-**Consultate solo come estratto nei risultati di ricerca** (la pagina completa
-non si è aperta)
-
 - Logging messages (Java Integration stage): `https://dataplatform.cloud.ibm.com/docs/content/dstage/com.ibm.swg.im.iis.ds.javastage.usage.doc/topics/javastage_logging.html`
 - Logging messages with custom IDs: `https://dataplatform.cloud.ibm.com/docs/content/dstage/com.ibm.swg.im.iis.ds.javastage.usage.doc/topics/javastage_log_msgs_custom_ids.html`
 - Using the Java Transformer stage, 11.7: `https://www.ibm.com/docs/SSZJPZ_11.7.0/com.ibm.swg.im.iis.ds.pack.java.doc/topics/g_pack_javadesigner_Using_the_Java_Transformer_Stage.html`
