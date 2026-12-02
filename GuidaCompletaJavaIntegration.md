@@ -671,9 +671,3 @@ Gli indirizzi sono scritti come testo, non come link: copiarli nel browser.
 
 **Javadoc IBM (fonte delle regole su ciclo di vita, setValue, null, nomi di
 colonna, trasferimento delle colonne, Logger)**
-
-- Logging messages (Java Integration stage): `https://dataplatform.cloud.ibm.com/docs/content/dstage/com.ibm.swg.im.iis.ds.javastage.usage.doc/topics/javastage_logging.html`
-- Logging messages with custom IDs: `https://dataplatform.cloud.ibm.com/docs/content/dstage/com.ibm.swg.im.iis.ds.javastage.usage.doc/topics/javastage_log_msgs_custom_ids.html`
-- Using the Java Transformer stage, 11.7: `https://www.ibm.com/docs/SSZJPZ_11.7.0/com.ibm.swg.im.iis.ds.pack.java.doc/topics/g_pack_javadesigner_Using_the_Java_Transformer_Stage.html`
-- Structure of your Java program (Java Pack), 11.5: `https://www.ibm.com/docs/pl/SSZJPZ_11.5.0/com.ibm.swg.im.iis.ds.pack.java.doc/topics/r_pack_javadesigner_Structure_of_Your_Java_Program.html`
-- JSON Parser step (Hierarchical Data stage): `https://dataplatform.cloud.ibm.com/docs/content/dstage/com.ibm.swg.im.iis.ds.stages.xml.core.usage.doc/topics/xml_json_parsingstep.html`
